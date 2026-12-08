@@ -1,0 +1,97 @@
+/* The existing Style Guide supplies tokens, type, panels, and form primitives. */
+.ef-page .container {
+  background: transparent;
+  box-shadow: none;
+}
+
+.ef-page .ef-header { padding: .75rem; }
+.ef-page .ef-header h1 { text-align: left; }
+.ef-page .ef-eyebrow { color: var(--hw-brand-red); }
+.ef-page .ef-intro { max-width: 70ch; }
+.ef-page .ef-preview-note {
+  border-left: 3px solid var(--hw-brand-red);
+  padding-left: .75rem;
+  font-size: var(--step--1);
+  margin-bottom: 0;
+}
+
+.ef-page .ef-shell .panel {
+  border-top: 1px solid var(--hw-border);
+  border-radius: 0;
+  padding: 1rem;
+}
+.ef-page .widget-shell__main { display: grid; gap: 1rem; }
+.ef-page .ef-panel-heading { margin-bottom: .75rem; }
+.ef-page .ef-note {
+  color: var(--hw-secondary-black);
+  font-size: var(--step--1);
+}
+.ef-page .ef-controls {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+  display: grid;
+  gap: 1rem;
+}
+.ef-page .ef-control-group { display: grid; gap: .4rem; min-width: 0; }
+.ef-page .ef-control-group p { margin: 0; }
+.ef-page .label { font-weight: var(--hw-font-weight-semib); }
+.ef-page :is(input, select, button) { font-family: inherit; min-height: 44px; }
+.ef-page :is(input, select) { width: 100%; min-width: 0; }
+.ef-page input[type="checkbox"] { width: 1.1rem; min-height: 1.1rem; }
+.ef-page .checkbox { min-height: 44px; display: flex; align-items: center; gap: .5rem; }
+.ef-page .ef-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.ef-page .ef-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  text-align: center;
+  border: 1px dashed var(--hw-border);
+  padding: 1.25rem;
+  background: var(--hw-surface);
+}
+.ef-page .ef-placeholder p { max-width: 46ch; margin: 0; }
+.ef-page .ef-scene-placeholder { min-height: 320px; }
+.ef-page .ef-graph-placeholder { min-height: 180px; }
+.ef-page .ef-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem 1.25rem;
+  list-style: none;
+  margin: .75rem 0 0;
+  padding: 0;
+  font-size: var(--step--1);
+}
+.ef-page .ef-legend li { display: flex; align-items: center; gap: .5rem; }
+.ef-page .ef-legend-line { width: 24px; border-top: 3px solid; }
+.ef-page .ef-legend-line--field { border-color: var(--hw-secondary-blue); }
+.ef-page .ef-legend-line--surface { border-color: var(--hw-brand-gold); border-top-style: dashed; }
+.ef-page .ef-legend-object {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  color: var(--hw-surface);
+  background: var(--hw-brand-black);
+  font-weight: var(--hw-font-weight-semib);
+}
+.ef-page .ef-metrics { grid-template-columns: 1fr; }
+.ef-page .ef-metrics .metric { border-radius: 0; }
+.ef-page .ef-metrics .metric__value { font-variant-numeric: tabular-nums; }
+.ef-page .ef-metrics :is(.metric__label, .metric__note) { color: var(--hw-secondary-black); }
+.ef-page .ef-equation { max-width: 100%; overflow-x: auto; margin-bottom: .75rem; }
+
+@media (max-width: 1100px) and (min-width: 721px) {
+  .ef-page .ef-shell {
+    grid-template-columns: 280px minmax(0, 1fr);
+    grid-template-areas: "controls main" "info info";
+  }
+  .ef-page .widget-shell__info { display: grid; grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 720px) {
+  .ef-page .ef-header { padding: .25rem; }
+  .ef-page .ef-scene-placeholder { min-height: 220px; }
+}

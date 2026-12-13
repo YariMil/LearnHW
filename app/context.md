@@ -1,0 +1,45 @@
+# Current work: Gauss widget design
+
+Read the [project plan](../Plan.MD) for the physics scope, confirmed style, implementation phases, and defaults. Preserve the actual `Plan.MD` filename casing in links.
+
+## Active task and user decisions
+
+- Continue on the existing `initial-setup` branch, as explicitly requested by the user. Do not commit without explicit authorization.
+- We are refining HTML mockups of the Electric Field & Gauss’s Law explorer. The selected design is [02 · Scene-first workspace](public/mockups/gauss/02-scene-first.html). Open it directly or use `npm run dev` and visit `http://127.0.0.1:5180/mockups/gauss/02-scene-first.html`.
+- The one-screen/no-scroll constraint was canceled. Scrolling is allowed. The previous attempt to fit a 1440 × 900 viewport is historical, not a current target or blocker.
+- Center the compact Gauss’s law box above the sphere visualization, within the middle column. It now occupies a separate grid row; setup and results start on the same row as the visualization instead of projecting upward alongside the equation. Use grid areas rather than fixed-height spacers so alignment follows the equation’s actual height. The top “Scene-first workspace” blurb remains removed.
+- The main equation explicitly starts with electric flux: Φ_E = ∯_S E · dA = Q_enc/ε₀. It is rendered to MathML using the installed KaTeX package.
+- Add a small one-sentence summary beneath the equation in the Gauss’s law box. Added: “The net electric flux through a closed surface equals the enclosed charge divided by the permittivity of free space, ε₀.” It uses the existing small-text styling. Placement and whitespace were checked; no new browser check was needed for this text-only edit.
+- Use the existing favicon beside the page title and lion-olive as the entire page background. The title image and browser-tab icon use `../../favicon.ico` (the existing `app/public/favicon.ico`). The background uses a byte-for-byte copy of `src/assets/lion-olive.webp` at `public/mockups/gauss/assets/lion-olive.webp` so the preview works directly from disk and when served/built. Apply the fixed, right-centered background to `body.immersive`, following the site’s existing lion treatment, while white panels keep their readable surfaces. The other two reference mockups are unchanged.
+- The sphere visualization has a brand-red outline and small shadow. Setup, equation, results, graph, and both teaching/derivation cards have black outlines and small shadows. Keep square corners, white surfaces, Source Sans typography, blue field graphics, gold Gaussian surfaces and markers, and neutral charged material with explicit charge signs.
+- The solid sphere now uses signed total charge Q, not a student-facing volume-density control or mode toggle. Resizing keeps Q fixed. Charge is still uniformly distributed throughout the sphere; this is not a conductor or an arbitrary nonuniform charge model. Other models retain their planned charge/density options.
+- The selected mockup and plan default to Q = +1 nC, R = 1 m, r = 1.5 m. The new exterior results are E = 3.994 N/C outward, Q_enc = +1.000 nC, and flux = +112.9 N·m²/C. The graph and its accessible description use the same setup; E(R) ≈ 8.988 N/C.
+- Expand the derivation in detail using total charge Q and enclosed charge Q_enc(r): symmetry, Gaussian-surface choice, uniform volume fraction inside, flux-integral reduction, algebra for interior/exterior fields, magnitude versus signed radial field, charge reversal/zero charge, center, boundary continuity, numerical example, and fixed-Q resizing. Derivation and prompt answers start collapsed; the two teaching cards themselves are visible.
+- “Make the connection” now stacks its full-width cards vertically: the derivation first, then the distance-doubling conceptual prompt. This applies on desktop as well as mobile.
+- Remove the awkward left-side text constraint within both teaching cards. The cause was an inherited `.teaching-grid details p { max-width: 68ch; }` rule, not broken HTML nesting. The selected design now overrides it with `max-width: none`, so expanded prose spans the card's available content width with normal left alignment and padding.
+- The distance prompt now gives a detailed mathematical answer: substitute 2r into the exterior field formula to get E(2r) = E(r)/4, show A(2r) = 4A(r), then cancel those factors in signed flux Φ_E = E_r A. Confirm with Gauss’s law and a numerical example at 1.5 m and 3 m (3.994 N/C and 0.9986 N/C; both fluxes +112.9 N·m²/C). Explain why the exterior assumption matters and contrast the case where both distances lie inside the uniform sphere. Answers remain collapsed initially.
+
+## Files and behavior
+
+- [mockups.css](public/mockups/gauss/mockups.css) is shared by all three static previews. Scope selected-design changes under `.immersive` so the other options remain reference designs.
+- [01-balanced.html](public/mockups/gauss/01-balanced.html) and [03-guided.html](public/mockups/gauss/03-guided.html) retain the original density-based example for comparison. They are not the selected design.
+- [Mockup README](public/mockups/gauss/README.md) documents viewing instructions and preview limitations.
+- These are static HTML/CSS studies with inline SVG diagrams and KaTeX-generated MathML. Form controls are intentionally disabled; native HTML disclosures work. No interactive physics behavior has been implemented in these previews.
+- On desktop, the law panel is centered in its own row above the exploration panels. Below it, controls stay left, scene/graph center, and results right, with matching top edges for controls, scene, and results. On tablets, results move below the exploration; on phones, the order is controls, law panel, scene, graph, results, and teaching content. Secondary view settings start collapsed.
+- The plan now reflects total-charge sphere input, fixed-Q resizing, the +1 nC default, detailed charge-based derivations, outlines, and the removal of the no-scroll requirement.
+
+## Scope, verification, and handoff
+
+The live React explorer in `src/widgets/physics/electric-field/` remains at Phase 1. These mockups and the plan revision do not implement or complete Phases 2–12. Do not update the live widget or mark phases complete without the appropriate task scope.
+
+Static checks cover HTML nesting, accessible label targets, unique IDs, local links, charge-input labels, equation order, recalculated sample values/graph, and whitespace. For the latest prompt, headless Chrome at a 1440 × 900 viewport verified that setup, visualization, and results all start at y = 348.59 px; the law box ends above them at y = 332.59 px. The derivation card ends at y = 1504.09 px and the distance prompt starts below it at y = 1520.09 px, with matching left edges. No screenshot-based visual review or current mobile browser check was performed. The earlier overflow measurement belongs to the superseded one-screen attempt.
+
+Latest verification (teaching text width and expanded distance answer): HTML nesting, IDs, labels, inverse-square field ratio, area ratio, numerical example, and flux cancellation passed. Headless Chrome at 1440 × 900, with both teaching disclosures open, verified all 17 expanded paragraphs span their full 1342 px containers and have computed `max-width: none`. The panel-alignment measurements above are from the preceding prompt; no new screenshot or mobile browser review was performed.
+
+Latest verification (favicon and lion background): checked HTML nesting, title-icon placement, relative asset paths, the body background rule, and byte-for-byte equality of the copied lion image. Inspected the source lion image. No browser rendering check was performed for this asset change.
+
+Background enlargement: Increased the selected mockup’s background width from `min(45vw, 700px)` to `min(70vw, 1100px)`, retaining its aspect ratio and fixed, right-centered placement. Checked the CSS change and whitespace; no new browser check was performed.
+
+The repository-level `AGENTS.md` had user changes before this work began; preserve them. It now requires updating this file on every user prompt. Keep the current request, decisions, progress, checks, and unresolved issues accurate while preserving relevant prior context and the plan link. All task edits remain uncommitted; no commits have been created. The latest user request is to save the mockup, make it Git-tracked, and update the plan with the selected design (including the enlarged lion background and total-charge control) and a direct mockup link. The six files under `public/mockups/gauss/`, `context.md`, and `../Plan.MD` are staged for review on `initial-setup`; the pre-existing `../AGENTS.md` changes remain unstaged. Staging adds files to Git tracking but does not create a commit. No commit or push is authorized by this request.
+
+Latest save verification: checked HTML nesting, unique IDs, label targets, asset/navigation links for all three previews, the new plan links, unchanged lion image bytes, and Git whitespace checks. No new browser review was needed for this documentation and staging task.

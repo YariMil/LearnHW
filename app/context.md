@@ -1,9 +1,12 @@
-# Current work: Gauss widget design
+# Current work: Apply the approved Gauss widget frontend
 
 Read the [project plan](../Plan.MD) for the physics scope, confirmed style, implementation phases, and defaults. Preserve the actual `Plan.MD` filename casing in links.
 
 ## Active task and user decisions
 
+- Latest request: remove scrolling inside the live Gauss’s law equation box. Override the shared equation overflow only for the law panel, and size its equation to the available panel width so it fits narrow screens. Keep page scrolling and the blank sphere area as previously approved.
+- Current request: stay on `initial-setup` and change the live frontend to match the approved scene-first mockup. Leave the Gaussian sphere visualization area blank. No commit is authorized.
+- This visual pass brings the approved layout, branding, total-charge control preview, static example graph/results, and collapsible teaching cards into the live React route. Controls remain disabled; physics calculations, graph interaction, and 3D rendering remain future work. The scene drawing area is empty, with no placeholder copy or diagram.
 - Continue on the existing `initial-setup` branch, as explicitly requested by the user. Do not commit without explicit authorization.
 - We are refining HTML mockups of the Electric Field & Gauss’s Law explorer. The selected design is [02 · Scene-first workspace](public/mockups/gauss/02-scene-first.html). Open it directly or use `npm run dev` and visit `http://127.0.0.1:5180/mockups/gauss/02-scene-first.html`.
 - The one-screen/no-scroll constraint was canceled. Scrolling is allowed. The previous attempt to fit a 1440 × 900 viewport is historical, not a current target or blocker.
@@ -30,7 +33,7 @@ Read the [project plan](../Plan.MD) for the physics scope, confirmed style, impl
 
 ## Scope, verification, and handoff
 
-The live React explorer in `src/widgets/physics/electric-field/` remains at Phase 1. These mockups and the plan revision do not implement or complete Phases 2–12. Do not update the live widget or mark phases complete without the appropriate task scope.
+The live React explorer in `src/widgets/physics/electric-field/` is now being visually aligned with the selected mockup under the current user authorization. This does not complete Phases 2–12: controls and graph tools remain disabled, results/graph are static references, and the sphere area is intentionally blank. Native teaching disclosures work; their content has been migrated from the approved mockup using the shared `Tex` component.
 
 Static checks cover HTML nesting, accessible label targets, unique IDs, local links, charge-input labels, equation order, recalculated sample values/graph, and whitespace. For the latest prompt, headless Chrome at a 1440 × 900 viewport verified that setup, visualization, and results all start at y = 348.59 px; the law box ends above them at y = 332.59 px. The derivation card ends at y = 1504.09 px and the distance prompt starts below it at y = 1520.09 px, with matching left edges. No screenshot-based visual review or current mobile browser check was performed. The earlier overflow measurement belongs to the superseded one-screen attempt.
 
@@ -40,6 +43,14 @@ Latest verification (favicon and lion background): checked HTML nesting, title-i
 
 Background enlargement: Increased the selected mockup’s background width from `min(45vw, 700px)` to `min(70vw, 1100px)`, retaining its aspect ratio and fixed, right-centered placement. Checked the CSS change and whitespace; no new browser check was performed.
 
-The repository-level `AGENTS.md` had user changes before this work began; preserve them. It now requires updating this file on every user prompt. Keep the current request, decisions, progress, checks, and unresolved issues accurate while preserving relevant prior context and the plan link. All task edits remain uncommitted; no commits have been created. The latest user request is to save the mockup, make it Git-tracked, and update the plan with the selected design (including the enlarged lion background and total-charge control) and a direct mockup link. The six files under `public/mockups/gauss/`, `context.md`, and `../Plan.MD` are staged for review on `initial-setup`; the pre-existing `../AGENTS.md` changes remain unstaged. Staging adds files to Git tracking but does not create a commit. No commit or push is authorized by this request.
+The repository-level `AGENTS.md` had user changes before this work began; preserve them. It requires updating this file on every user prompt. The preceding save task made the mockup and plan Git-tracked. At the start of the current frontend task, the working tree contained only the pre-existing `../AGENTS.md` modification; no mockup or plan changes were staged. Keep the approved static reference unchanged. Current frontend edits remain uncommitted; no commit or push is authorized.
 
 Latest save verification: checked HTML nesting, unique IDs, label targets, asset/navigation links for all three previews, the new plan links, unchanged lion image bytes, and Git whitespace checks. No new browser review was needed for this documentation and staging task.
+
+Current visual pass is complete. Changed `src/widgets/physics/electric-field/index.tsx` and `styles.css`, and added focused `FieldGraph.tsx` and `Teaching.tsx` components. The live page follows the scene-first design with favicon, enlarged fixed lion background, separate centered law row, matching panel outlines/shadows, total-charge preview, static graph/readouts, and vertically stacked teaching cards. The sphere drawing area has no contents. A route-scoped mobile header override fixes the shared navigation's horizontal overflow without changing other pages.
+
+Current verification: TypeScript compilation, ESLint for `src/widgets/physics/electric-field/`, production build, and Git whitespace checks pass. Build output is at `/private/tmp/learnhw-gauss-style-build`, avoiding the parent public directory. The build reports third-party annotation and large-chunk warnings. Headless Chrome checked 1440, 900, 390, and 320 px widths: no document overflow with disclosures collapsed or expanded, no runtime exceptions or KaTeX errors, controls/tools disabled, disclosures initially collapsed, full-width expanded prose, and an empty scene area. Desktop setup, scene, and results have identical top coordinates; tablet results move below; phone order matches the approved design. Desktop and 390 px phone screenshots were visually inspected. Temporary screenshots and the JSON browser report are under `/private/tmp/learnhw-gauss-*`. No physics or interaction tests were added for this static visual pass.
+
+Review the live page at `http://127.0.0.1:5180/physics/electric-field`. No commit was created; the prior `../AGENTS.md` changes remain untouched. Future work still includes live calculations, enabled parameter controls, interactive graph behavior, and the Gaussian sphere visualization.
+
+Equation scrolling fix: the law panel now uses inline-size containment and a responsive 16–24 px equation font. Its equation explicitly uses `overflow: visible` on both axes; the shared `overflow-x: auto` had also made the vertical axis scrollable around the tall integral. Other equation containers retain their existing behavior. Headless Chrome at widths 1440, 900, 761, 390, and 320 px verified that the full law fits, both overflow axes are visible, attempts to set scroll offsets leave both at zero, and there is no document overflow or KaTeX/runtime error. Git whitespace checks pass. This CSS-only fix did not require another production build or new tests. Changes remain uncommitted on `initial-setup`.

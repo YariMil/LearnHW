@@ -12,7 +12,7 @@ Students should learn to explain how symmetry determines field direction, calcul
 
 Use the selected [scene-first HTML mockup](app/public/mockups/gauss/02-scene-first.html) as the visual reference for future implementation. Its [README](app/public/mockups/gauss/README.md) includes viewing instructions and limitations. The [shared mockup stylesheet](app/public/mockups/gauss/mockups.css) and [lion-olive asset](app/public/mockups/gauss/assets/lion-olive.webp) are saved alongside it. The balanced and guided previews remain comparison references, not the selected design.
 
-The mockup is a static design artifact: charge, size, and observation controls are shown but disabled, and the scene and graph are SVG illustrations. The live React widget remains at Phase 1; adjustable charge and later-phase behavior still need implementation.
+The mockup is a static design artifact: charge, size, and observation controls are shown but disabled, and the scene and graph are SVG illustrations. The live React widget follows the selected layout with a blank scene and static graph/readouts. Phase 2 adds the independent physics module; adjustable charge and later-phase behavior still need implementation.
 
 ## Confirmed design and behavior
 
@@ -68,7 +68,7 @@ Preserve the implemented navigation, `/physics` and `/physics/electric-field` ro
 
 **Acceptance:** Existing Phase 1 behavior remains intact. Later phases replace placeholders as their functionality becomes available.
 
-## Phase 2 — Physics model and calculations
+## Phase 2 — Physics model and calculations — Complete
 
 - Define typed models for distributions, parameters, charge-input modes, and calculation results.
 - Implement pure functions for density/charge conversion, field magnitude and direction, enclosed charge, flux, and boundary classification.
@@ -78,6 +78,8 @@ Preserve the implemented navigation, `/physics` and `/physics/electric-field` ro
 - Handle zero density, charge reversal, centers, and continuous material boundaries explicitly.
 
 **Acceptance:** Analytic results and conversions satisfy Gauss’s law across all four models.
+
+Implemented in `app/src/widgets/physics/electric-field/physics.ts`, with analytic checks in `physics.test.ts`. All inputs and outputs use SI units. Slab size is explicitly the half-thickness; alternative charge is C/m for the infinite cylinder and C/m² for the slab. Gaussian dimensions are fixed at 1 m and 1 m² per pillbox face. Exact shell-boundary calculations throw a descriptive `RangeError`, and `shellBoundaryLimits` exposes both limits separately. Invalid/nonfinite inputs or outputs are rejected. These functions are independent of React; connecting controls and readouts remains Phases 3–4.
 
 ## Phase 3 — Parameter controls and exploration state
 
@@ -197,6 +199,7 @@ Preserve the implemented navigation, `/physics` and `/physics/electric-field` ro
 ## Implementation status
 
 - Phase 1 is complete: Physics navigation and routes, responsive page structure, scoped Style Guide styling, font weights, and direct-route hosting configuration.
-- Phases 2–12 remain planned. Phase 1 uses explicitly labeled placeholders and disabled controls rather than simulated results.
+- Phase 2 is complete: typed distributions and charge modes, SI conversions, analytic field/direction, enclosed charge, signed flux, boundary classification, shell limits, and defaults. Forty physics tests cover all four models, Gauss’s law, conversions, centers, charge reversal/zero, continuous boundaries, shell discontinuity, resizing, mode equivalence, and invalid/nonfinite calculations.
+- Phases 3–12 remain planned. Live controls are disabled, readouts and graph show the approved fixed example, and the scene is blank.
 - The selected static HTML design study is [02 · Scene-first workspace](app/public/mockups/gauss/02-scene-first.html); its layout, branding, and detailed Q-based derivation have been refined for review. These mockups and this plan update do not implement or complete Phases 2–12.
-- Current user direction: allow scrolling, center a compact law box above the visualization, outline the graph and teaching panels in black, and use total sphere charge Q as the student-facing input. The existing live Phase 1 widget remains unchanged.
+- Current user direction: implement Phase 2 on `physics-sim`; preserve the approved frontend. No commit or deployment is authorized.

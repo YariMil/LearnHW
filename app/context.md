@@ -1,8 +1,17 @@
-# Current work: Apply the approved Gauss widget frontend
+# Current work: Phase 2 physics model and calculations
 
 Read the [project plan](../Plan.MD) for the physics scope, confirmed style, implementation phases, and defaults. Preserve the actual `Plan.MD` filename casing in links.
 
 ## Active task and user decisions
+
+- Current request (December 14): implement Phase 2 of the plan. The user explicitly says to stay on the current `physics-sim` branch. Initial working tree was clean. No commit is authorized.
+- Scope: pure typed SI physics for all four distributions, charge/density conversions, field direction and magnitude, enclosed charge, flux, boundary classification, shell limits, and analytic tests. Controls and rendering remain in later phases. Prior frontend decisions below remain the visual reference.
+- Implemented `src/widgets/physics/electric-field/physics.ts` and `physics.test.ts`. Discriminated types require charge mode for the solid sphere, while other models allow density or equivalent charge. Slab size is half-thickness; shell density is surface density. Cylinder Gaussian length is 1 m, slab Gaussian face area is 1 m² per face. Calculations return signed field, magnitude/direction, signed enclosed charge/flux, region, and contributing Gaussian area. Centers use symmetry. Exact shell-boundary evaluation throws `RangeError` (including neutral shells); `shellBoundaryLimits` exposes both limits separately. Invalid/nonfinite inputs and outputs are rejected. No UI wiring or interaction changes were made.
+- Verification: all 296 tests across 8 files pass, including 40 new physics tests; scoped ESLint passes. Tests cover analytic values, independently checked Gauss-law flux via E·A, centers, zero/negative charge, conversions, mode equivalence, continuous boundaries, shell jump/limits/rejection, resizing, and invalid inputs/overflow. An initial test incorrectly expected an enormous finite slab distance to overflow; corrected it because the infinite slab's exterior field and face area stay constant. TypeScript initially caught union widening in test fixtures; fixed with a typed fixture helper. Production build is in progress, output directed to `/private/tmp/learnhw-phase2-build`. No browser check is needed for these pure functions.
+- Updated [Plan.MD](../Plan.MD) to record Phase 2 completion and clarify current live preview status. Remaining work begins with Phase 3 controls and state, then Phase 4 live readouts/graph. Work remains uncommitted on `physics-sim`.
+- Final verification: TypeScript and production build passed, with output at `/private/tmp/learnhw-phase2-build`. Build reports third-party annotation and large-chunk warnings. Git whitespace checks pass; only the two new physics files, this context, and the plan are changed. No outstanding Phase 2 failures.
+
+## Prior frontend decisions and handoff (historical)
 
 - Latest request: move the “Charge distribution” dropdown arrow inward from the right edge. Apply a scoped custom chevron positioned 12 px from the right, with 36 px right padding to keep text clear.
 - Previous request completed: remove scrolling inside the live Gauss’s law equation box. Override the shared equation overflow only for the law panel, and size its equation to the available panel width so it fits narrow screens. Keep page scrolling and the blank sphere area as previously approved.

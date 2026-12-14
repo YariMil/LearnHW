@@ -60,6 +60,16 @@
 .ef-page label { font-weight: 600; }
 .ef-page :is(input, select, button) { font: inherit; border-radius: 0; }
 .ef-page :is(input[type='number'], select) { min-height: 44px; width: 100%; min-width: 0; padding: 8px 10px; background: white; border: 1px solid var(--hw-border); }
+/* A custom chevron gives the native selector a consistent inset. */
+.ef-page #ef-model {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 36px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 12px 8px;
+}
 .ef-page :is(input, select):disabled { color: black; opacity: 1; -webkit-text-fill-color: black; }
 .ef-page input[type='range'] { width: 100%; accent-color: var(--hw-brand-red); margin: 2px 0; }
 .ef-page .value-unit { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px; font-variant-numeric: tabular-nums; }

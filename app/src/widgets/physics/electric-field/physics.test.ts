@@ -39,7 +39,7 @@ describe('analytic electrostatics', () => {
   })
 
   it('uses surface density and a zero interior field for the shell', () => {
-    const model = resize(defaultDistribution('spherical-shell'), 2)
+    const model: Distribution = { kind: 'spherical-shell', radius: 2, charge: { mode: 'density', value: 1e-9 } }
     const charge = 16 * Math.PI * 1e-9
     close(resolveCharge(model).charge, charge)
     expect(calculate(model, 1).fieldMagnitude).toBe(0)
@@ -48,7 +48,7 @@ describe('analytic electrostatics', () => {
   })
 
   it('uses a 1 m cylinder and the linear/interior and inverse-distance/exterior fields', () => {
-    const model = resize(defaultDistribution('solid-cylinder'), 2)
+    const model: Distribution = { kind: 'solid-cylinder', radius: 2, charge: { mode: 'density', value: 1e-9 } }
     close(calculate(model, 0.5).signedField, 1e-9 * 0.5 / (2 * epsilon))
     close(calculate(model, 0.5).enclosedCharge, Math.PI * 0.25e-9)
     close(calculate(model, 3).signedField, 1e-9 * 4 / (6 * epsilon))
@@ -57,7 +57,7 @@ describe('analytic electrostatics', () => {
   })
 
   it('uses slab half-thickness, two 1 m² faces, and a constant exterior field', () => {
-    const model = resize(defaultDistribution('slab'), 2)
+    const model: Distribution = { kind: 'slab', halfThickness: 2, charge: { mode: 'density', value: 1e-9 } }
     close(calculate(model, 0.5).signedField, 0.5e-9 / epsilon)
     close(calculate(model, 0.5).enclosedCharge, 1e-9)
     close(calculate(model, 3).signedField, 2e-9 / epsilon)
@@ -118,9 +118,10 @@ describe.each(kinds)('%s invariants', kind => {
 
   it('preserves the physical setup when converting to charge mode', () => {
     if (model.kind === 'solid-sphere') return
-    const converted: Distribution = { ...model, charge: { mode: 'charge', value: resolveCharge(model).charge } }
+    const densityModel: Distribution = { ...model, charge: { mode: 'density', value: resolveCharge(model).density } }
+    const converted: Distribution = { ...densityModel, charge: { mode: 'charge', value: resolveCharge(densityModel).charge } }
     for (const distance of [0.5, 3]) {
-      const before = calculate(model, distance)
+      const before = calculate(densityModel, distance)
       const after = calculate(converted, distance)
       close(after.signedField, before.signedField)
       close(after.enclosedCharge, before.enclosedCharge)
@@ -178,7 +179,9 @@ describe('boundaries and resizing', () => {
   })
 
   it.each(['spherical-shell', 'solid-cylinder', 'slab'] as const)('%s supports fixed-density and fixed-charge resizing', kind => {
-    const model = defaultDistribution(kind)
+    const model: Distribution = kind === 'slab'
+      ? { kind, halfThickness: 1, charge: { mode: 'density', value: 1e-9 } }
+      : { kind, radius: 1, charge: { mode: 'density', value: 1e-9 } }
     const factor = kind === 'slab' ? 2 : 4
     const expanded = resize(model, 2)
     close(resolveCharge(expanded).density, resolveCharge(model).density)

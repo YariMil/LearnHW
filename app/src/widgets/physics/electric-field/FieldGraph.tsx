@@ -5,7 +5,7 @@ function FieldGraph() {
     <section className="panel graph-panel">
       <div className="panel-head">
         <h2 data-step="3">Field magnitude vs. distance</h2>
-        <span className="small">Exterior observation</span>
+        <span className="small">Fixed sphere example</span>
       </div>
       <svg className="graph" viewBox="0 0 550 245" role="img" aria-labelledby="ef-graph-title ef-graph-description">
         <title id="ef-graph-title">Field magnitude against distance for the solid sphere</title>

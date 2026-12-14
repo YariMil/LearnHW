@@ -30,11 +30,14 @@ export type CalculationResult = {
   gaussianFluxArea: number // m², only faces contributing to flux
 }
 
+/** +1 nC total for a sphere/shell, in a 1 m cylinder length, or in a 1 m² slab column.
+ * Infinite-model inputs remain C/m and C/m² internally; reference measures are 1.
+ */
 export function defaultDistribution(kind: DistributionKind): Distribution {
   switch (kind) {
     case 'solid-sphere': return { kind, radius: 1, charge: { mode: 'charge', value: 1e-9 } }
-    case 'slab': return { kind, halfThickness: 1, charge: { mode: 'density', value: 1e-9 } }
-    default: return { kind, radius: 1, charge: { mode: 'density', value: 1e-9 } }
+    case 'slab': return { kind, halfThickness: 1, charge: { mode: 'charge', value: 1e-9 } }
+    default: return { kind, radius: 1, charge: { mode: 'charge', value: 1e-9 } }
   }
 }
 

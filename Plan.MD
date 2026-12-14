@@ -12,7 +12,7 @@ Students should learn to explain how symmetry determines field direction, calcul
 
 Use the selected [scene-first HTML mockup](app/public/mockups/gauss/02-scene-first.html) as the visual reference for future implementation. Its [README](app/public/mockups/gauss/README.md) includes viewing instructions and limitations. The [shared mockup stylesheet](app/public/mockups/gauss/mockups.css) and [lion-olive asset](app/public/mockups/gauss/assets/lion-olive.webp) are saved alongside it. The balanced and guided previews remain comparison references, not the selected design.
 
-The mockup is a static design artifact: charge, size, and observation controls are shown but disabled, and the scene and graph are SVG illustrations. The live React widget follows the selected layout with a blank scene and static graph/readouts. Phase 2 adds the independent physics module; adjustable charge and later-phase behavior still need implementation.
+The mockup is a static design artifact: charge, size, and observation controls are shown but disabled, and the scene and graph are SVG illustrations. The live React widget follows the selected layout with a blank scene and static graph/readouts. Phase 2 adds the independent physics module, and Phase 3 enables validated parameter controls and per-model state. The graph/readouts remain labeled fixed examples until Phase 4.
 
 ## Confirmed design and behavior
 
@@ -50,8 +50,8 @@ Place the existing favicon beside the page title and use it as the browser-tab i
 ### Parameters and interaction
 
 - For the solid sphere, provide a signed total-charge Q slider and numeric input in nC instead of a volume-density control or mode toggle. Charge remains uniformly distributed throughout the sphere. Resizing preserves Q and changes the derived internal volume density Q/(4πR³/3).
-- Retain density and alternative charge modes for the other models: total charge for the thin spherical shell, charge per length for the cylinder, and charge per area for the slab. Resizing preserves the active input and recalculates its counterpart. Switching modes preserves the physical setup.
-- Remember parameters, input mode where applicable, and observation distance separately for each model while mounted. Share display toggles across models. Reloading or remounting restores defaults.
+- Use a signed uniform charge Q input in nC for every model, with no student-facing density or mode toggle. Q means total shell charge, charge in a fixed 1 m cylinder length, or charge in a fixed 1 m² slab column through its full thickness. The cylinder and slab remain infinite models: their internal SI inputs are Q/(1 m) and Q/(1 m²). Resizing preserves this reference charge and derives the new density.
+- Remember charge, size, and observation distance separately for each model while mounted. Share display toggles across models. Reloading or remounting restores defaults.
 - Adjust observation distance through a slider, numeric input, or graph selection. Scene dragging rotates the camera.
 - Use nonnegative distance throughout, measured from the center, cylinder axis, or slab midplane.
 - Fix and label the cylinder Gaussian length at 1 m and slab pillbox face area at 1 m².
@@ -81,16 +81,20 @@ Preserve the implemented navigation, `/physics` and `/physics/electric-field` ro
 
 Implemented in `app/src/widgets/physics/electric-field/physics.ts`, with analytic checks in `physics.test.ts`. All inputs and outputs use SI units. Slab size is explicitly the half-thickness; alternative charge is C/m for the infinite cylinder and C/m² for the slab. Gaussian dimensions are fixed at 1 m and 1 m² per pillbox face. Exact shell-boundary calculations throw a descriptive `RangeError`, and `shellBoundaryLimits` exposes both limits separately. Invalid/nonfinite inputs or outputs are rejected. These functions are independent of React; connecting controls and readouts remains Phases 3–4.
 
-## Phase 3 — Parameter controls and exploration state
+## Phase 3 — Parameter controls and exploration state — Complete
 
-- Enable model selection, charge input, size, and observation controls. Use total charge Q for the solid sphere; offer charge-mode selection only for the other models where applicable.
-- Use size limits of 0.1–5 m and observation-distance limits of 0–15 m.
+- Enable model selection, uniform charge Q input, size, and observation controls. Use charge-only controls for all models, with reference slices labeled for infinite models.
+- Use size limits of 0.1–5 m and observation-distance limits of 0–15 m. Every slider steps by 0.01 and writes two decimal places to the numeric field. Manual numeric edits can retain greater precision. Round expanded charge-slider bounds outward to hundredths to preserve the step grid.
 - Provide a convenient signed charge slider range of −10 to +10 in the displayed nC-based units. Numeric charge inputs accept larger finite values; expand the slider extent to include such values.
 - Accept decimal inputs. Retain the last valid exploration state during incomplete or invalid edits, with a nearby validation message. Reject values that produce nonfinite calculations.
-- Keep solid-sphere total charge Q fixed when resizing. For other models, preserve density during density-mode resizing and preserve alternative charge during charge-mode resizing.
+- Keep total or reference-slice charge Q fixed when resizing every model; derive volume/surface density internally.
 - Retain per-model settings and implement Reset all.
 
-**Acceptance:** Mode switching preserves the physical setup, model switching restores its settings, and invalid edits never corrupt displayed calculations.
+**Acceptance:** Resizing preserves uniform charge Q, model switching restores its settings, sliders use hundredth increments, and invalid edits never corrupt the validated setup.
+
+Implemented typed exploration state in `exploration.ts` and enabled controls in `Controls.tsx`. Each model retains its validated distribution, observation, numeric drafts, and validation messages while mounted. Decimal/scientific entries and expanded charge slider ranges are supported; incomplete or invalid entries preserve the last valid setup. Every model starts at +1 nC in charge mode; the UI has no density selector. Q for infinite models is defined over a fixed reference slice, and resizing preserves it. Slider actions round to two decimals while manual drafts retain their precision. Size and distance limits, nonfinite calculation rejection (including field extrema), and exact shell-boundary rejection apply to every edit. Reset all restores all model defaults and sphere selection. Numeric fields use text inputs with decimal keyboards so unfinished strings can remain visible without browser sanitization. Scene controls remain disabled for later scene phases; graph/readouts and sphere teaching content are explicitly labeled fixed examples.
+
+Verification: 325 tests across 9 files pass, including 29 exploration-state cases. TypeScript, scoped ESLint, production build, and whitespace checks pass. Headless Chrome verified 0.01 keyboard steps on every slider for all four models, two-decimal slider drafts, charge-only labels, expanded bounds on the hundredth grid, invalid drafts, fixed-Q resizing, shell rejection, and Reset all. Widths 1440, 900, 390, and 320 px have no document overflow, runtime exceptions, or KaTeX errors; the scene remains blank. Desktop and phone screenshots were inspected. Build output is in `/private/tmp/learnhw-charge-controls-build`; existing dependency annotation and chunk-size warnings remain.
 
 ## Phase 4 — Results and interactive field graph
 
@@ -139,12 +143,12 @@ Implemented in `app/src/widgets/physics/electric-field/physics.ts`, with analyti
 - For the solid sphere, use total signed charge Q and enclosed charge Q_enc(r), rather than volume density, as the derivation’s starting quantities. Explain the uniform-charge volume fraction (r/R)³ inside, all charge enclosed outside, the constant signed radial field on a concentric Gaussian sphere, and why the flux integral reduces to E_r 4πr². Show the algebra leading to the interior and exterior expressions.
 - Distinguish signed radial field E_r from field magnitude |E_r|. Explain positive/negative/zero charge, the zero-field center without dividing by zero area, continuity at r = R, fixed-Q resizing, and a worked example with SI substitutions and units.
 - Include interior/exterior expressions, direction explanations, and contributing versus noncontributing Gaussian faces.
-- Explain fixed-Q resizing for the solid sphere, fixed-density and fixed-charge resizing where those modes apply to the other models, shell discontinuity, and infinite-model assumptions.
+- Explain fixed-Q resizing and derived density for every distribution, shell discontinuity, and infinite-model assumptions. For cylinder/slab derivations, define Q using the fixed 1 m length / 1 m² column and show how that reference measure cancels in the field calculation.
 - Provide prompts with revealable answers covering centers, boundaries, resizing, charge reversal, and Gaussian-dimension cancellation.
 - Expand the exterior distance-doubling prompt mathematically: show E(2r) = E(r)/4, A(2r) = 4A(r), and Φ_E(2r) = Φ_E(r) = Q/ε₀ using signed radial field for flux. Work through the +1 nC example at 1.5 m and 3 m, explain the exterior assumption, and contrast doubling when both distances are inside.
 - Explain that rendered cylinder and slab ends introduce no physical end effects.
 
-**Acceptance:** Teaching content matches the selected distribution and active charge mode.
+**Acceptance:** Teaching content matches the selected distribution and its uniform charge Q definition.
 
 ## Phase 9 — 2D fallback and rendering resilience
 
@@ -169,7 +173,7 @@ Implemented in `app/src/widgets/physics/electric-field/physics.ts`, with analyti
 ## Phase 11 — Integrated verification
 
 - Test analytic values, conversions, charge reversal, zero charge, centers, continuous boundaries, shell limits, and flux consistency.
-- Test fixed-Q solid-sphere resizing and both resizing modes for the other models, per-model state restoration, invalid inputs, shell-boundary rejection, and both reset actions.
+- Test fixed-Q resizing for every model, hundredth slider steps, manual decimal precision, per-model state restoration, invalid inputs, shell-boundary rejection, and both reset actions. Keep pure physics checks for density/charge equivalence and both resizing modes internally.
 - Verify graph synchronization, axis locking, clipping indicators, and Fit graph.
 - Check geometry changes, cutaways, camera interactions, fallback behavior, resizing, navigation, and rendering cleanup.
 
@@ -188,10 +192,10 @@ Implemented in `app/src/widgets/physics/electric-field/physics.ts`, with analyti
 ## Defaults and implementation constraints
 
 - Start with the solid sphere in total-charge mode: radius 1 m, total charge Q = +1 nC, observation distance 1.5 m. No volume-density slider or input-mode toggle is shown for the solid sphere. Its initial exterior field magnitude is about 3.994 N/C, enclosed charge +1 nC, and electric flux +112.9 N·m²/C.
-- Initialize other models in density mode with size 1 m and observation distance 1.5 m; use +1 nC/m³ for solid distributions and +1 nC/m² for the shell.
+- Initialize every other model with size 1 m, observation distance 1.5 m, and uniform charge Q = +1 nC. For the cylinder, this is Q in a 1 m length (internal +1 nC/m); for the slab, Q in a 1 m² column through the full thickness (internal +1 nC/m²). No density or mode toggle is shown.
 - Display graph and results immediately; keep derivations and prompt answers collapsed.
 - Reset view restores only the camera. Reset all restores every model’s initial parameters, sphere selection, display toggles, automatic graph axes, and camera.
-- Use SI calculations internally and nC-based charge inputs. Distinguish slab charge per area from shell surface density in labels.
+- Use SI calculations internally and Q inputs in nC. Label reference length/area explicitly for infinite models; do not imply that their entire infinite material has finite total charge. Density conversion remains supported inside the pure physics module.
 - Keep widget state, physics results, and graph configuration typed and internal; no backend or public API is required.
 - Complete phases sequentially and keep the explorer usable at each phase boundary.
 - Preserve unrelated uncommitted work. Follow repository branch instructions unless the user explicitly requests the same branch for a task; do not commit without explicit authorization.
@@ -200,6 +204,7 @@ Implemented in `app/src/widgets/physics/electric-field/physics.ts`, with analyti
 
 - Phase 1 is complete: Physics navigation and routes, responsive page structure, scoped Style Guide styling, font weights, and direct-route hosting configuration.
 - Phase 2 is complete: typed distributions and charge modes, SI conversions, analytic field/direction, enclosed charge, signed flux, boundary classification, shell limits, and defaults. Forty physics tests cover all four models, Gauss’s law, conversions, centers, charge reversal/zero, continuous boundaries, shell discontinuity, resizing, mode equivalence, and invalid/nonfinite calculations.
-- Phases 3–12 remain planned. Live controls are disabled, readouts and graph show the approved fixed example, and the scene is blank.
-- The selected static HTML design study is [02 · Scene-first workspace](app/public/mockups/gauss/02-scene-first.html); its layout, branding, and detailed Q-based derivation have been refined for review. These mockups and this plan update do not implement or complete Phases 2–12.
-- Current user direction: implement Phase 2 on `physics-sim`; preserve the approved frontend. No commit or deployment is authorized.
+- Phase 3 is complete: validated charge-only parameter controls, fixed-Q resizing, hundredth slider increments, per-model settings and drafts, shell-boundary/overflow rejection, and Reset all. The initial density-mode UI was superseded by the user’s charge-Q refinement.
+- Phases 4–12 remain planned. Readouts and graph show the labeled fixed example; scene controls are disabled and the scene is blank.
+- The selected static HTML design study is [02 · Scene-first workspace](app/public/mockups/gauss/02-scene-first.html); its layout, branding, and detailed Q-based derivation have been refined for review. These static mockups do not implement interactive functionality.
+- Current user direction: refine Phase 3 on `physics-sim` with hundredth slider increments and uniform Q for all models; leave live graph/results to Phase 4 and preserve the approved layout and blank scene. No commit or deployment is authorized.

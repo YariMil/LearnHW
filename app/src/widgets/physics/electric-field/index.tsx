@@ -1,9 +1,12 @@
-import { useReducer } from 'react'
+import { useReducer, useState } from 'react'
 import Controls from './Controls'
 import { createExploration, explorationReducer, MODEL_LABELS } from './exploration'
 import { Tex } from '../../../components/tex'
 import FieldGraph from './FieldGraph'
 import Teaching from './Teaching'
+import Results from './Results'
+import type { GraphAxes } from './graph'
+import type { ExplorationAction } from './exploration'
 import './styles.css'
 
 function GaussLaw() {
@@ -18,40 +21,14 @@ function GaussLaw() {
   )
 }
 
-// Readouts mirror the approved fixed example until live calculations are added.
-function Results() {
-  return (
-    <aside className="results" aria-label="Observation results">
-      <section className="panel results-panel">
-        <div className="panel-head">
-          <h2 data-step="4">Example at r = 1.5 m</h2>
-        </div>
-        <p className="small">Fixed solid-sphere example · Q = +1 nC, R = 1 m.</p>
-        <p className="tag">Outside the charged object</p>
-        <div className="metric">
-          <p className="metric-label">Field magnitude</p>
-          <div className="metric-value">3.994 <small>N/C</small>
-          </div>
-          <p className="direction">Direction: radially outward</p>
-        </div>
-        <div className="metric">
-          <p className="metric-label">Enclosed charge</p>
-          <div className="metric-value">+1.000 <small>nC</small>
-          </div>
-        </div>
-        <div className="metric">
-          <p className="metric-label">Electric flux</p>
-          <div className="metric-value">+112.9 <small>N·m²/C</small>
-          </div>
-        </div>
-      </section>
-    </aside>
-  )
-}
-
 export default function ElectricFieldExplorer() {
-  const [state, dispatch] = useReducer(explorationReducer, undefined, createExploration)
-  const { model } = state.models[state.selected]
+  const [state, reduce] = useReducer(explorationReducer, undefined, createExploration)
+  const [lockedAxes, setLockedAxes] = useState<GraphAxes | null>(null)
+  const dispatch = (action: ExplorationAction) => {
+    if (action.type === 'reset') setLockedAxes(null)
+    reduce(action)
+  }
+  const { model, distance, errors } = state.models[state.selected]
   const polarity = model.charge.value === 0 ? 'zero charge' : model.charge.value > 0 ? 'positive charge' : 'negative charge'
   return (
     <main className="page ef-page">
@@ -75,12 +52,14 @@ export default function ElectricFieldExplorer() {
               </div>
               <div className="ef-scene-blank" aria-hidden="true" />
             </section>
-            <FieldGraph />
+            <FieldGraph model={model} distance={distance} error={errors.distance}
+              lockedAxes={lockedAxes} onLock={setLockedAxes}
+              onSelect={value => dispatch({ type: 'slide', parameter: 'distance', value })} />
           </div>
-          <Results />
+          <Results model={model} distance={distance} />
         </div>
         <Teaching />
-        <footer className="ef-preview-note">Parameter controls are active. Graph, results, and teaching content show the fixed solid-sphere example (Q = +1 nC, R = 1 m, r = 1.5 m).</footer>
+        <footer className="ef-preview-note">Teaching content uses the fixed solid-sphere example (Q = +1 nC, R = 1 m, r = 1.5 m).</footer>
       </div>
     </main>
   )

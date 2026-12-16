@@ -71,10 +71,9 @@ export default function Controls({ state, dispatch, sceneSettings, onSceneSettin
         <summary>View settings</summary>
         <fieldset>
           <legend className="sr-only">Scene settings</legend>
-          {([['arrows', 'Electric field arrows'], ['gaussian', 'Gaussian surface'], ['signs', 'Charge signs (+ / −)']] as const).map(([key, label]) =>
+          {([['arrows', 'Electric field arrows'], ['gaussian', 'Gaussian surface'], ['signs', 'Charge signs (+ / −)'], ['cutaway', 'Cutaway']] as const).map(([key, label]) =>
             <label className="check" key={key}><input type="checkbox" checked={sceneSettings[key]}
               onChange={event => onSceneSettings({ ...sceneSettings, [key]: event.target.checked })} />{label}</label>)}
-          <label className="check"><input type="checkbox" disabled />Cutaway</label>
         </fieldset>
       </details>
       <div className="actions">

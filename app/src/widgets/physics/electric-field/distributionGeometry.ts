@@ -1,6 +1,9 @@
 import * as THREE from 'three'
-import { calculate, GAUSSIAN_CYLINDER_LENGTH, GAUSSIAN_SLAB_FACE_AREA, type Distribution } from './physics'
+import { GAUSSIAN_CYLINDER_LENGTH, GAUSSIAN_SLAB_FACE_AREA, type Distribution } from './physics'
 import { buildSphere, label, radiusLine, type SceneSettings } from './sphereGeometry'
+
+import { addFieldArrows } from './fieldSamples'
+import { cutMaterial, inCutaway } from './cutaway'
 
 const GOLD = 0xeda300
 const BLACK = 0x000000
@@ -15,6 +18,7 @@ export function displaySpan(model: InfiniteModel): number {
 }
 
 export function distributionExtent(model: Distribution, distance: number) {
+  distance = Math.max(distance, (model.kind === 'slab' ? model.halfThickness : model.radius) * 1.8)
   switch (model.kind) {
     case 'solid-sphere':
     case 'spherical-shell': return Math.max(model.radius, distance) * 1.3
@@ -72,25 +76,19 @@ function addContinuation(group: THREE.Group, start: THREE.Vector3, direction: TH
   group.add(new THREE.ArrowHelper(direction, start, length, BLACK, length * 0.3, length * CYLINDER_CONTINUATION))
 }
 
-/** Initial arrows remain single-distance direction samples, as in Phase 5.
- * Phase 7 adds multiple distances, magnitude scaling, and cutaways.
- */
+/** Sparse signs illustrate a uniform distribution, not individual particles. */
 function addSamples(group: THREE.Group, model: InfiniteModel, distance: number, settings: SceneSettings) {
   const size = model.kind === 'slab' ? model.halfThickness : model.radius
   if (settings.signs && model.charge.value !== 0) {
     const samples = model.kind === 'slab'
       ? [[0.3 * size, 0.3, 0.3], [-0.4 * size, -0.3, 0.25], [0, 0.4, -0.3], [0.2 * size, -0.4, -0.3]]
       : [[0.3 * size, 0.3, 0.3 * size], [-0.4 * size, -0.3, 0.25 * size], [0, 0.4, -0.3 * size], [0.2 * size, -0.4, -0.3 * size]]
-    samples.forEach(point => group.add(label(model.charge.value > 0 ? '+' : '−', new THREE.Vector3(...point), 'ef-charge-sign')))
+    samples.forEach(point => {
+      const position = new THREE.Vector3(...point)
+      if (!settings.cutaway || !inCutaway(position, model)) group.add(label(model.charge.value > 0 ? '+' : '−', position, 'ef-charge-sign'))
+    })
   }
-  if (!settings.arrows || calculate(model, distance).fieldMagnitude === 0) return
-  const directions = model.kind === 'slab'
-    ? [new THREE.Vector3(1, 0, 0), new THREE.Vector3(-1, 0, 0)]
-    : [new THREE.Vector3(1, 0, 0), new THREE.Vector3(-1, 0, 0), new THREE.Vector3(0, 0, 1), new THREE.Vector3(0, 0, -1)]
-  const length = Math.min(distance * 0.38, Math.max(size, distance) * 0.24)
-  directions.forEach(radial => group.add(new THREE.ArrowHelper(
-    radial.clone().multiplyScalar(model.charge.value > 0 ? 1 : -1), radial.clone().multiplyScalar(distance),
-    length, 0x539adc, length * 0.28, length * 0.16)))
+  if (settings.arrows) addFieldArrows(group, model, distance)
 }
 
 export function buildDistribution(model: Distribution, distance: number, settings: SceneSettings) {
@@ -102,14 +100,16 @@ export function buildDistribution(model: Distribution, distance: number, setting
   const observationDirection = new THREE.Vector3(-1, 0, slab ? 0 : 0.35).normalize()
   if (model.kind === 'solid-cylinder') {
     const length = displaySpan(model)
-    group.add(cylinder(size, length, false))
+    const material = cylinder(size, length, false)
+    group.add(settings.cutaway ? cutMaterial(material, model, length) : material)
     if (settings.gaussian && distance > 0) {
       group.add(cylinder(distance, GAUSSIAN_CYLINDER_LENGTH, true))
     }
     for (const sign of [-1, 1]) addContinuation(group, new THREE.Vector3(0, sign * length / 2, 0), new THREE.Vector3(0, sign, 0), length * CYLINDER_CONTINUATION)
   } else {
     const width = displaySpan(model)
-    group.add(outlinedSurface(new THREE.BoxGeometry(2 * size, width, width), false, size))
+    const material = outlinedSurface(new THREE.BoxGeometry(2 * size, width, width), false, size)
+    group.add(settings.cutaway ? cutMaterial(material, model, width) : material)
     if (settings.gaussian && distance > 0) {
       const side = Math.sqrt(GAUSSIAN_SLAB_FACE_AREA)
       group.add(outlinedSurface(new THREE.BoxGeometry(2 * distance, side, side), true, Math.max(distance, side)))

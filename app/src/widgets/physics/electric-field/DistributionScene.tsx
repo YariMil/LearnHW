@@ -44,10 +44,12 @@ export default function DistributionScene({ model, distance, settings, resetView
     <div className="ef-scene" ref={host} aria-label={description} role="group" />
     {unavailable && <p role="status" className="small">3D rendering is unavailable. Controls, results, and the field graph remain available.</p>}
     <p className="small ef-scene-help" id="ef-camera-help">Drag to rotate · scroll or pinch to zoom · arrow keys to rotate · + / − to zoom.</p>
-    <p className="small ef-scene-key">Red lines: {model.kind === 'slab' ? 'half-thickness a' : 'radius R'} and observation distance r · black: charged material · gold dashed: Gaussian surface · blue: field direction at r. Arrow lengths are illustrative. Signs represent uniform charge, not individual particles.</p>
+    <p className="small ef-scene-key">Red lines: {model.kind === 'slab' ? 'half-thickness a' : 'radius R'} and observation distance r · black: charged material · gold dashed: Gaussian surface · blue: field at several distances, including r where nonzero. Signs represent uniform charge, not individual particles.</p>
+    <p className="small">Arrow length = 0.32 × object size × log₁₀(1 + 9 |E| / Eₘₐₓ), where Eₘₐₓ is the largest sampled magnitude in this view. Lengths are compressed for comparison within this view; they rescale after edits. Zero-field samples have no arrows. Object size means {model.kind === 'slab' ? 'half-thickness a' : 'radius R'}.</p>
+    {settings.cutaway && <p className="small">Cutaway: {model.kind === 'slab' ? 'the front half of the displayed slab is removed' : 'a fixed quarter of the material is removed'}. {shell ? 'The opening shows the empty interior; the shell has no solid cross-section.' : 'Gray cross-sections show charged material.'} This is a viewing aid; charge, field calculations, and the full Gaussian surface are unchanged. Rotate to inspect the opening.</p>}
     {infinite && <p className="small"><strong>{name} · truncated display.</strong> Black continuation arrows indicate material extending to infinity{model.kind === 'slab' ? ' in both directions within its plane' : ' along the axis'}. Rendered edges introduce no physical end effects. {model.kind === 'slab' ? 'The Gaussian pillbox is centered on the midplane, with faces at ±r and area 1 m² per face.' : 'The coaxial Gaussian cylinder is centered on the axis and has length 1 m, with ends at ±0.5 m.'}</p>}
     {shell && <p className="small">Charge lies only on the thin shell surface; its interior is empty. The concentric gold sphere is a mathematical Gaussian surface.</p>}
-    {distance === 0 && <p className="small" role="status">At r = 0 {model.kind === 'slab' ? 'the pillbox faces coincide on the midplane' : model.kind === 'solid-cylinder' ? 'the Gaussian cylinder collapses onto its axis' : 'the Gaussian sphere collapses to the center'}; no finite Gaussian surface or field arrows are drawn. The field is zero by symmetry.</p>}
+    {distance === 0 && <p className="small" role="status">At r = 0 {model.kind === 'slab' ? 'the pillbox faces coincide on the midplane' : model.kind === 'solid-cylinder' ? 'the Gaussian cylinder collapses onto its axis' : 'the Gaussian sphere collapses to the center'}; no finite Gaussian surface is drawn. Arrows at other distances may remain visible. The field is zero by symmetry.</p>}
     {distance === size && <p className="small">At r = {model.kind === 'slab' ? 'a' : 'R'} the {model.kind === 'slab' ? 'pillbox faces coincide with the slab faces' : model.kind === 'solid-cylinder' ? 'Gaussian side wall coincides with the material side wall' : 'material and Gaussian boundaries coincide'}. Solid black outlines identify material; gold dashes identify the mathematical Gaussian surface.</p>}
     <SceneEquation kind={model.kind} />
   </>
@@ -59,6 +61,7 @@ export default function DistributionScene({ model, distance, settings, resetView
  */
 function createScene(host: HTMLDivElement, failed: () => void) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true })
+  renderer.localClippingEnabled = true
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
   renderer.setClearColor(0xffffff, 1)
   const labels = new CSS2DRenderer()

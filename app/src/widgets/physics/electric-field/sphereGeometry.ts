@@ -1,11 +1,12 @@
 import * as THREE from 'three'
 import { CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js'
-import { calculate, type Distribution } from './physics'
+import type { Distribution } from './physics'
+import { addFieldArrows } from './fieldSamples'
+import { cutMaterial, inCutaway } from './cutaway'
 
-export type SceneSettings = { arrows: boolean; gaussian: boolean; signs: boolean }
-export const DEFAULT_SCENE_SETTINGS: SceneSettings = { arrows: true, gaussian: true, signs: true }
+export type SceneSettings = { arrows: boolean; gaussian: boolean; signs: boolean; cutaway: boolean }
+export const DEFAULT_SCENE_SETTINGS: SceneSettings = { arrows: true, gaussian: true, signs: true, cutaway: false }
 const GOLD = 0xeda300
-const BLUE = 0x539adc
 const RED = 0xda0016
 
 /** Dispose unique resources once, including ArrowHelper's shared geometry. */
@@ -66,9 +67,7 @@ export function surface(radius: number, color: number, opacity: number) {
     new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false, side: THREE.DoubleSide }))
 }
 
-/** Geometry uses metres. Arrow lengths are illustrative in this foundation;
- * Phase 7 adds sampling across distances and a magnitude compression scale.
- */
+/** Separate material from Gaussian geometry so only material is cut. */
 export function buildSphere(model: Extract<Distribution, { kind: 'solid-sphere' | 'spherical-shell' }>, distance: number, settings: SceneSettings) {
   const group = new THREE.Group()
   const radius = model.radius
@@ -76,7 +75,9 @@ export function buildSphere(model: Extract<Distribution, { kind: 'solid-sphere' 
   // positive z component keeps them readable in the initial perspective.
   const radiusDirection = new THREE.Vector3(1, 1, 0.25).normalize()
   const observationDirection = new THREE.Vector3(-1, 1, 0.25).normalize()
-  group.add(surface(radius, 0xb7b7b7, 0.22), boundary(radius, 0x000000, false))
+  const material = new THREE.Group()
+  material.add(surface(radius, 0xb7b7b7, 0.22), boundary(radius, 0x000000, false))
+  group.add(settings.cutaway ? cutMaterial(material, model) : material)
   group.add(radiusLine(radius, radiusDirection))
   group.add(label(`R = ${radius} m`, radiusDirection.clone().multiplyScalar(radius * 0.65).add(new THREE.Vector3(0, radius * 0.12, 0)), 'ef-radius-label'))
   if (settings.gaussian && distance > 0) {
@@ -95,18 +96,11 @@ export function buildSphere(model: Extract<Distribution, { kind: 'solid-sphere' 
     samples.forEach(point => {
       const position = new THREE.Vector3(...point)
       if (model.kind === 'spherical-shell') position.normalize()
-      group.add(label(model.charge.value > 0 ? '+' : '−', position.multiplyScalar(radius), 'ef-charge-sign'))
+      position.multiplyScalar(radius)
+      if (!settings.cutaway || !inCutaway(position, model)) group.add(label(model.charge.value > 0 ? '+' : '−', position, 'ef-charge-sign'))
     })
   }
-  const field = calculate(model, distance)
-  if (settings.arrows && field.fieldMagnitude > 0) {
-    const directions = [new THREE.Vector3(1, 0, 0), new THREE.Vector3(-1, 0, 0), new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, -1, 0), new THREE.Vector3(0, 0, 1), new THREE.Vector3(0, 0, -1)]
-    const length = Math.min(distance * 0.38, Math.max(radius, distance) * 0.24)
-    directions.forEach(radial => {
-      const direction = radial.clone().multiplyScalar(model.charge.value > 0 ? 1 : -1)
-      group.add(new THREE.ArrowHelper(direction, radial.clone().multiplyScalar(distance), length, BLUE, length * 0.28, length * 0.16))
-    })
-  }
+  if (settings.arrows) addFieldArrows(group, model, distance)
   return group
 }
 
